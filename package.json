@@ -1,0 +1,56 @@
+{
+  "name": "pulse-monitor",
+  "productName": "Pulse Monitor",
+  "version": "1.0.0",
+  "description": "Local system monitor — benchmarks, power usage, and process insights",
+  "main": "electron/main.js",
+  "author": "Brandon",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/generate-icons.js",
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "pack": "electron-builder --dir"
+  },
+  "dependencies": {
+    "systeminformation": "^5.25.11"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.pulsemonitor.app",
+    "productName": "Pulse Monitor",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "darkModeSupport": true,
+      "extendInfo": {
+        "LSUIElement": false
+      }
+    },
+    "dmg": {
+      "title": "Pulse Monitor",
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    }
+  }
+}

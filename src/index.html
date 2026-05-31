@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'" />
+  <title>Pulse Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar">
+      <div class="titlebar-drag"></div>
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <h1>Pulse Monitor</h1>
+          <p class="subtitle">Local system &amp; power insights</p>
+        </div>
+      </div>
+      <div class="titlebar-actions">
+        <label class="toggle" title="Launch at login">
+          <input type="checkbox" id="launchAtLogin" />
+          <span>Login item</span>
+        </label>
+        <button class="btn btn-ghost" id="refreshBtn">Refresh</button>
+        <button class="btn btn-accent" id="benchmarkBtn">Run Benchmark</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="processes">Processes</button>
+      <button class="tab" data-tab="power">Power</button>
+      <button class="tab" data-tab="benchmarks">Benchmarks</button>
+    </nav>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section class="panel active" id="panel-overview">
+        <div class="metrics-grid">
+          <article class="metric-card cpu">
+            <div class="metric-header">
+              <span class="metric-label">CPU</span>
+              <span class="metric-value" id="cpuLoad">—</span>
+            </div>
+            <div class="sparkline-wrap"><canvas id="cpuSpark" height="48"></canvas></div>
+            <p class="metric-detail" id="cpuDetail">—</p>
+          </article>
+
+          <article class="metric-card memory">
+            <div class="metric-header">
+              <span class="metric-label">Memory</span>
+              <span class="metric-value" id="memUsed">—</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="memBar"></div></div>
+            <p class="metric-detail" id="memDetail">—</p>
+          </article>
+
+          <article class="metric-card power">
+            <div class="metric-header">
+              <span class="metric-label">Power</span>
+              <span class="metric-value" id="powerStatus">—</span>
+            </div>
+            <div class="bar-track power-bar"><div class="bar-fill" id="batteryBar"></div></div>
+            <p class="metric-detail" id="powerDetail">—</p>
+          </article>
+
+          <article class="metric-card disk">
+            <div class="metric-header">
+              <span class="metric-label">Disk</span>
+              <span class="metric-value" id="diskUsed">—</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill disk-fill" id="diskBar"></div></div>
+            <p class="metric-detail" id="diskDetail">—</p>
+          </article>
+        </div>
+
+        <div class="overview-bottom">
+          <article class="core-chart">
+            <h2>Per-core load</h2>
+            <div class="core-bars" id="coreBars"></div>
+          </article>
+          <article class="top-apps">
+            <h2>Top power consumers</h2>
+            <div class="app-list compact" id="topPowerList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROCESSES -->
+      <section class="panel" id="panel-processes">
+        <div class="table-toolbar">
+          <input type="search" id="processSearch" placeholder="Filter by app name…" />
+          <span class="process-count" id="processCount">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Application</th>
+                <th>CPU %</th>
+                <th>Memory %</th>
+                <th>RSS</th>
+                <th>Power share</th>
+                <th>PIDs</th>
+              </tr>
+            </thead>
+            <tbody id="processTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- POWER -->
+      <section class="panel" id="panel-power">
+        <div class="power-layout">
+          <article class="power-summary">
+            <h2>Energy impact</h2>
+            <p class="power-desc">Estimated from CPU and memory usage — grouped by application, like Activity Monitor.</p>
+            <div class="power-stats">
+              <div class="power-stat">
+                <span class="label">Battery</span>
+                <span class="value" id="batteryPercent">—</span>
+              </div>
+              <div class="power-stat">
+                <span class="label">Draw</span>
+                <span class="value" id="batteryWatts">—</span>
+              </div>
+              <div class="power-stat">
+                <span class="label">Status</span>
+                <span class="value" id="batteryState">—</span>
+              </div>
+              <div class="power-stat">
+                <span class="label">Cycles</span>
+                <span class="value" id="batteryCycles">—</span>
+              </div>
+            </div>
+          </article>
+          <article class="power-chart-card">
+            <h2>Power distribution</h2>
+            <div class="power-bars" id="powerBars"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- BENCHMARKS -->
+      <section class="panel" id="panel-benchmarks">
+        <div class="benchmark-header">
+          <div>
+            <h2>System benchmark</h2>
+            <p class="benchmark-desc">Runs locally on your machine — CPU compute, memory bandwidth, and disk I/O.</p>
+          </div>
+          <div class="benchmark-score-wrap">
+            <span class="benchmark-score-label">Overall</span>
+            <span class="benchmark-score" id="overallScore">—</span>
+          </div>
+        </div>
+
+        <div class="benchmark-progress" id="benchmarkProgress" hidden>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <span id="progressLabel">Running…</span>
+        </div>
+
+        <div class="benchmark-grid">
+          <article class="bench-card">
+            <h3>CPU</h3>
+            <p class="bench-score" id="benchCpu">—</p>
+            <p class="bench-meta" id="benchCpuMeta">—</p>
+          </article>
+          <article class="bench-card">
+            <h3>Memory</h3>
+            <p class="bench-score" id="benchMem">—</p>
+            <p class="bench-meta" id="benchMemMeta">—</p>
+          </article>
+          <article class="bench-card">
+            <h3>Disk read</h3>
+            <p class="bench-score" id="benchDiskRead">—</p>
+            <p class="bench-meta" id="benchDiskMeta">—</p>
+          </article>
+          <article class="bench-card">
+            <h3>Disk write</h3>
+            <p class="bench-score" id="benchDiskWrite">—</p>
+            <p class="bench-meta" id="benchDiskWriteMeta">—</p>
+          </article>
+        </div>
+
+        <p class="benchmark-ran" id="benchmarkRan"></p>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statusUptime">Uptime —</span>
+      <span id="statusProcesses">Processes —</span>
+      <span id="statusUpdated">Updated —</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
